@@ -1,7 +1,7 @@
 import express from 'express';
 import { createServer } from 'http';
 import { WebSocketServer } from 'ws';
-import { readFileSync, readdirSync } from 'fs';
+import { readFileSync, readdirSync, existsSync } from 'fs';
 import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { AdapterRegistry } from './adapters/registry.js';
@@ -148,7 +148,13 @@ wss.on('connection', (ws) => {
           broadcast('error', { error: '討論進行中，請先取消再開始新討論' });
           break;
         }
-        const { topic, adapterIds, roleId, maxRounds, chairId, fileContents, projectPath } = msg;
+        const { topic, adapterIds, roleId, maxRounds, chairId, fileContents } = msg;
+        // Clean project path: strip quotes, validate exists
+        let projectPath = msg.projectPath?.replace(/^["']|["']$/g, '') || null;
+        if (projectPath && !existsSync(projectPath)) {
+          broadcast('error', { error: `專案路徑不存在: ${projectPath}` });
+          break;
+        }
 
         let role = null;
         if (roleId) {

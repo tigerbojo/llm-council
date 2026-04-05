@@ -159,7 +159,7 @@ export class RoundEngine extends EventEmitter {
 
   _buildPrompt(adapter, roundNumber, moderatorComment) {
     if (roundNumber === 1) {
-      return this.composer.composeRound1(this.topic, this.role, this.fileContents);
+      return this.composer.composeRound1(this.topic, this.role, this.fileContents, !!this.projectPath);
     }
 
     // For round 2+, include peer responses from previous round (exclude self)

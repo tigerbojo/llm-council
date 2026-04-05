@@ -336,7 +336,7 @@ btnStart.addEventListener('click', () => {
     maxRounds: parseInt(roundsInput.value, 10),
     chairId: chairSelect.value || selectedModels[0],
     fileContents,
-    projectPath: document.getElementById('project-path').value.trim() || null,
+    projectPath: document.getElementById('project-path').value.trim().replace(/^["']|["']$/g, '') || null,
   });
 });
 

@@ -1,6 +1,10 @@
 export class PromptComposer {
-  composeRound1(topic, role, fileContents = null) {
+  composeRound1(topic, role, fileContents = null, hasProjectPath = false) {
     let prompt = '';
+
+    if (hasProjectPath) {
+      prompt += '重要：你目前在一個專案目錄中。請先讀取相關的專案檔案（如 README、CLAUDE.md、主要程式碼）再回答，確保你的分析基於實際程式碼而非猜測。\n\n';
+    }
 
     if (role?.systemPrompt) {
       prompt += role.systemPrompt + '\n\n';
