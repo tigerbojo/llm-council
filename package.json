@@ -1,0 +1,14 @@
+{
+  "name": "llm-council",
+  "version": "0.1.0",
+  "description": "Multi-LLM roundtable discussion tool",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "cli": "node src/cli.js"
+  },
+  "keywords": ["llm", "ai", "debate", "roundtable", "claude", "codex", "gemini"],
+  "author": "tigerbojo",
+  "license": "MIT",
+  "type": "module"
+}
