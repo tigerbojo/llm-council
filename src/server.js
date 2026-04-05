@@ -148,7 +148,7 @@ wss.on('connection', (ws) => {
           broadcast('error', { error: '討論進行中，請先取消再開始新討論' });
           break;
         }
-        const { topic, adapterIds, roleId, maxRounds, chairId, fileContents } = msg;
+        const { topic, adapterIds, roleId, maxRounds, chairId, fileContents, projectPath } = msg;
 
         let role = null;
         if (roleId) {
@@ -177,7 +177,7 @@ wss.on('connection', (ws) => {
         engine.on('synthesis:error', (d) => broadcast('synthesis:error', d));
 
         try {
-          engine.configure({ topic, role, fileContents, chairId, maxRounds, adapterIds });
+          engine.configure({ topic, role, fileContents, chairId, maxRounds, adapterIds, projectPath });
           session.createSession(topic, engine.activeAdapters, role);
           broadcast('session:created', {
             topic,

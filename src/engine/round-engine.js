@@ -25,12 +25,13 @@ export class RoundEngine extends EventEmitter {
     this.activeAdapters = [];
   }
 
-  configure({ topic, role, fileContents, chairId, maxRounds, adapterIds }) {
+  configure({ topic, role, fileContents, chairId, maxRounds, adapterIds, projectPath }) {
     this.topic = topic;
     this.role = role || null;
     this.fileContents = fileContents || null;
     this.chairId = chairId || null;
     this.maxRounds = maxRounds || 0; // 0 = manual control
+    this.projectPath = projectPath || null;
     this.rounds = [];
 
     if (adapterIds) {
@@ -64,7 +65,8 @@ export class RoundEngine extends EventEmitter {
       this.emit('model:start', { round: roundNumber, model: adapter.id });
 
       try {
-        const result = await adapter.execute(prompt);
+        const execOpts = this.projectPath ? { cwd: this.projectPath } : {};
+        const result = await adapter.execute(prompt, execOpts);
         responses.push(result);
         this.emit('model:done', { round: roundNumber, ...result });
         return result;
@@ -122,7 +124,8 @@ export class RoundEngine extends EventEmitter {
     const prompt = this.composer.composeChairSynthesis(this.topic, this.rounds, this.role);
 
     try {
-      const result = await chairAdapter.execute(prompt);
+      const execOpts = this.projectPath ? { cwd: this.projectPath } : {};
+      const result = await chairAdapter.execute(prompt, execOpts);
       this.state = STATE.DONE;
       this.emit('synthesis:done', result);
       return result;

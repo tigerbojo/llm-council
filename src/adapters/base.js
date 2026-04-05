@@ -17,18 +17,17 @@ export class BaseAdapter extends EventEmitter {
 
   async execute(prompt, options = {}) {
     const timeout = options.timeout || this.timeout;
+    const cwd = options.cwd || tmpdir();
     const startTime = Date.now();
 
     return new Promise((resolve, reject) => {
-      // Use stdin for prompt delivery: safer than shell args on Windows,
-      // avoids escaping issues, and prevents CLI from reading project context.
       const args = [...this.args];
 
       this._process = spawn(this.command, args, {
         stdio: ['pipe', 'pipe', 'pipe'],
         windowsHide: true,
         shell: process.platform === 'win32',
-        cwd: tmpdir(), // Neutral directory to avoid project context injection
+        cwd, // User-specified project dir or neutral temp dir
       });
 
       // Send prompt via stdin
