@@ -7,8 +7,20 @@
     "start": "node src/server.js",
     "cli": "node src/cli.js"
   },
-  "keywords": ["llm", "ai", "debate", "roundtable", "claude", "codex", "gemini"],
+  "keywords": [
+    "llm",
+    "ai",
+    "debate",
+    "roundtable",
+    "claude",
+    "codex",
+    "gemini"
+  ],
   "author": "tigerbojo",
   "license": "MIT",
-  "type": "module"
+  "type": "module",
+  "dependencies": {
+    "express": "^5.2.1",
+    "ws": "^8.20.0"
+  }
 }

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LLM Council</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Top Bar -->
+    <header id="top-bar">
+      <h1>LLM Council</h1>
+      <div id="status-badge">idle</div>
+    </header>
+
+    <!-- Config Panel -->
+    <section id="config-panel" class="panel">
+      <div id="config-left">
+        <div class="config-group">
+          <label>議題</label>
+          <textarea id="topic-input" placeholder="輸入你想討論的議題..." rows="3"></textarea>
+          <div id="file-drop" class="drop-zone">
+            <span>拖放檔案或點擊選擇</span>
+            <input type="file" id="file-input" hidden>
+            <div id="file-name" hidden></div>
+          </div>
+        </div>
+      </div>
+      <div id="config-right">
+        <div class="config-group">
+          <label>模型選擇 <small>(最多 6 個)</small></label>
+          <div id="model-checkboxes"></div>
+        </div>
+        <div class="config-row">
+          <div class="config-group">
+            <label>角色模板</label>
+            <select id="role-select"><option value="">-- 無 --</option></select>
+          </div>
+          <div class="config-group">
+            <label>輪數</label>
+            <input type="number" id="rounds-input" value="2" min="1" max="10">
+          </div>
+          <div class="config-group">
+            <label>主席</label>
+            <select id="chair-select"></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Action Bar -->
+    <section id="action-bar">
+      <button id="btn-start" class="btn primary">開始討論</button>
+      <button id="btn-next" class="btn" disabled>下一輪</button>
+      <button id="btn-intervene" class="btn" disabled>介入發言</button>
+      <button id="btn-synthesize" class="btn" disabled>主席綜合</button>
+      <button id="btn-cancel" class="btn danger" disabled>取消</button>
+      <button id="btn-new" class="btn">新議題</button>
+      <button id="btn-history" class="btn">歷史紀錄</button>
+    </section>
+
+    <!-- Main Panel: Split Columns -->
+    <main id="main-panel">
+      <div id="panels-container">
+        <!-- Panels generated dynamically -->
+      </div>
+
+      <!-- Synthesis Panel -->
+      <div id="synthesis-panel" hidden>
+        <h3>主席綜合</h3>
+        <div id="synthesis-content"></div>
+      </div>
+    </main>
+
+    <!-- Intervene Modal -->
+    <div id="intervene-modal" class="modal" hidden>
+      <div class="modal-content">
+        <h3>主持人發言</h3>
+        <textarea id="intervene-input" placeholder="輸入你的評論或引導方向..." rows="4"></textarea>
+        <div class="modal-actions">
+          <button id="btn-intervene-submit" class="btn primary">送出並開始下一輪</button>
+          <button id="btn-intervene-cancel" class="btn">取消</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- History Modal -->
+    <div id="history-modal" class="modal" hidden>
+      <div class="modal-content wide">
+        <h3>歷史討論紀錄</h3>
+        <input type="text" id="history-search" placeholder="搜尋議題...">
+        <div id="history-list"></div>
+        <button id="btn-history-close" class="btn">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

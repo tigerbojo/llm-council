@@ -1,0 +1,31 @@
+{
+  "adapters": [
+    {
+      "id": "claude",
+      "name": "Claude Code",
+      "command": "claude",
+      "args": ["-p", "-", "--output-format", "text"],
+      "parser": "raw",
+      "timeout": 120000,
+      "enabled": true
+    },
+    {
+      "id": "codex",
+      "name": "Codex",
+      "command": "codex",
+      "args": ["exec", "--skip-git-repo-check", "--json", "-"],
+      "parser": "codex-jsonl",
+      "timeout": 120000,
+      "enabled": true
+    },
+    {
+      "id": "gemini",
+      "name": "Gemini",
+      "command": "gemini",
+      "args": ["-p", "-"],
+      "parser": "raw",
+      "timeout": 180000,
+      "enabled": true
+    }
+  ]
+}
