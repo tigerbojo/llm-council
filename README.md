@@ -1,3 +1,5 @@
+[English](./README.md) | [繁體中文](./README.zh-TW.md)
+
 # LLM Council
 
 > Stop copy-pasting between AI windows. Let them debate each other.
