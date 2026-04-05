@@ -23,8 +23,11 @@ const btnNext = document.getElementById('btn-next');
 const btnIntervene = document.getElementById('btn-intervene');
 const btnSynthesize = document.getElementById('btn-synthesize');
 const btnCancel = document.getElementById('btn-cancel');
+const btnExport = document.getElementById('btn-export');
 const btnNew = document.getElementById('btn-new');
 const btnHistory = document.getElementById('btn-history');
+
+let currentSessionId = null;
 
 let fileContents = null;
 
@@ -124,6 +127,7 @@ function handleMessage(msg) {
       createPanels(msg.models);
       synthesisPanel.hidden = true;
       synthesisContent.textContent = '';
+      currentSessionId = null; // Will be set from history later
       setStatus('running');
       updateButtons('running');
       break;
@@ -160,7 +164,7 @@ function handleMessage(msg) {
 
     case 'synthesis:done':
       synthesisPanel.hidden = false;
-      synthesisContent.textContent = msg.text;
+      synthesisContent.innerHTML = renderMarkdown(msg.text);
       setStatus('done');
       updateButtons('done');
       break;
@@ -196,6 +200,7 @@ function updateButtons(state) {
   btnIntervene.disabled = state !== 'round_done';
   btnSynthesize.disabled = state !== 'round_done';
   btnCancel.disabled = state !== 'running' && state !== 'synthesizing';
+  btnExport.disabled = state !== 'done' && state !== 'round_done';
 }
 
 // Panel management
@@ -236,7 +241,7 @@ function appendRoundContent(modelId, round, text, durationMs) {
   block.className = 'round-block';
   block.innerHTML = `
     <div class="round-label">Round ${round}</div>
-    <div class="round-text">${escapeHtml(text)}</div>
+    <div class="round-text">${renderMarkdown(text)}</div>
     <div class="round-duration">${(durationMs / 1000).toFixed(1)}s</div>
   `;
   body.appendChild(block);
@@ -252,14 +257,47 @@ function appendRoundError(modelId, round, error) {
   block.innerHTML = `
     <div class="round-label">Round ${round}</div>
     <div class="error-text">${escapeHtml(error)}</div>
+    <button class="btn retry-btn" onclick="retryModel('${modelId}')">重試</button>
   `;
   body.appendChild(block);
+}
+
+function retryModel(modelId) {
+  send('retry', { modelId });
+  setModelStatus(modelId, 'thinking', '重試中...');
 }
 
 function escapeHtml(text) {
   const div = document.createElement('div');
   div.textContent = text;
   return div.innerHTML;
+}
+
+function renderMarkdown(text) {
+  let html = escapeHtml(text);
+  // Headers
+  html = html.replace(/^### (.+)$/gm, '<h4>$1</h4>');
+  html = html.replace(/^## (.+)$/gm, '<h3>$1</h3>');
+  html = html.replace(/^# (.+)$/gm, '<h2>$1</h2>');
+  // Bold + italic
+  html = html.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+  html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  // Inline code
+  html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+  // Horizontal rules
+  html = html.replace(/^---$/gm, '<hr>');
+  // List items
+  html = html.replace(/^- (.+)$/gm, '<li>$1</li>');
+  html = html.replace(/^(\d+)\. (.+)$/gm, '<li>$2</li>');
+  // Paragraphs (double newline)
+  html = html.replace(/\n\n/g, '</p><p>');
+  html = '<p>' + html + '</p>';
+  // Clean up empty paragraphs
+  html = html.replace(/<p>\s*<\/p>/g, '');
+  // Wrap consecutive <li> in <ul>
+  html = html.replace(/(<li>.*?<\/li>(\s*<li>.*?<\/li>)*)/gs, '<ul>$1</ul>');
+  return html;
 }
 
 // File handling
@@ -328,6 +366,15 @@ btnSynthesize.addEventListener('click', () => {
 
 btnCancel.addEventListener('click', () => {
   send('cancel');
+});
+
+btnExport.addEventListener('click', async () => {
+  // Fetch latest history to get session ID
+  const res = await fetch('/api/history');
+  const history = await res.json();
+  if (history.length === 0) return;
+  const latestId = history[0].id;
+  window.open(`/api/sessions/${latestId}/export`, '_blank');
 });
 
 btnNew.addEventListener('click', () => {

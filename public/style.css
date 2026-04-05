@@ -320,14 +320,20 @@ select {
 }
 
 .round-text {
-  white-space: pre-wrap;
   word-break: break-word;
+  line-height: 1.7;
 }
 
-.round-text h1, .round-text h2, .round-text h3 {
-  margin: 8px 0 4px;
-  font-size: 14px;
-}
+.round-text h2 { font-size: 15px; margin: 12px 0 6px; color: var(--accent); }
+.round-text h3 { font-size: 14px; margin: 10px 0 4px; color: var(--text); }
+.round-text h4 { font-size: 13px; margin: 8px 0 4px; color: var(--text-dim); }
+.round-text p { margin: 6px 0; }
+.round-text strong { color: var(--text); font-weight: 600; }
+.round-text em { color: var(--text-dim); }
+.round-text code { background: var(--bg); padding: 1px 5px; border-radius: 3px; font-family: var(--mono); font-size: 12px; }
+.round-text ul { margin: 4px 0 4px 16px; padding: 0; }
+.round-text li { margin: 2px 0; }
+.round-text hr { border: none; border-top: 1px solid var(--border); margin: 10px 0; }
 
 .round-duration {
   font-size: 11px;
@@ -338,6 +344,19 @@ select {
 .error-text {
   color: var(--error);
   font-style: italic;
+}
+
+.retry-btn {
+  margin-top: 6px;
+  font-size: 11px;
+  padding: 3px 10px;
+  border-color: var(--warning);
+  color: var(--warning);
+}
+
+.retry-btn:hover {
+  background: var(--warning);
+  color: var(--bg);
 }
 
 /* Synthesis Panel */

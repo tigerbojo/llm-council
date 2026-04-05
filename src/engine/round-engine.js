@@ -135,7 +135,7 @@ export class RoundEngine extends EventEmitter {
 
   cancel() {
     this.registry.killAll();
-    this.state = STATE.ROUND_DONE;
+    this.state = STATE.IDLE;
     this.emit('cancelled');
   }
 

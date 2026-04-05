@@ -2,7 +2,7 @@ import express from 'express';
 import { createServer } from 'http';
 import { WebSocketServer } from 'ws';
 import { readFileSync, readdirSync } from 'fs';
-import { join, dirname } from 'path';
+import { join, dirname, resolve } from 'path';
 import { fileURLToPath } from 'url';
 import { AdapterRegistry } from './adapters/registry.js';
 import { RoundEngine } from './engine/round-engine.js';
@@ -71,10 +71,37 @@ app.get('/api/history', (req, res) => {
 
 // Get specific session
 app.get('/api/sessions/:id', (req, res) => {
-  const sessionPath = join(PROJECT_ROOT, 'sessions', req.params.id, 'session.json');
+  const id = req.params.id;
+  // Strict ID validation: only allow timestamp_slug format
+  if (!/^[\w\-]+$/.test(id) || id.includes('..')) {
+    return res.status(400).json({ error: 'Invalid session ID' });
+  }
+  const sessionsRoot = join(PROJECT_ROOT, 'sessions');
+  const sessionPath = join(sessionsRoot, id, 'session.json');
+  // Ensure resolved path is under sessions/
+  if (!resolve(sessionPath).startsWith(resolve(sessionsRoot))) {
+    return res.status(403).json({ error: 'Access denied' });
+  }
   try {
     const data = JSON.parse(readFileSync(sessionPath, 'utf-8'));
     res.json(data);
+  } catch {
+    res.status(404).json({ error: 'Session not found' });
+  }
+});
+
+// Export session markdown
+app.get('/api/sessions/:id/export', (req, res) => {
+  const id = req.params.id;
+  if (!/^[\w\-]+$/.test(id) || id.includes('..')) {
+    return res.status(400).json({ error: 'Invalid session ID' });
+  }
+  const mdPath = join(PROJECT_ROOT, 'sessions', id, 'session.md');
+  try {
+    const md = readFileSync(mdPath, 'utf-8');
+    res.setHeader('Content-Type', 'text/markdown; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${id}.md"`);
+    res.send(md);
   } catch {
     res.status(404).json({ error: 'Session not found' });
   }
@@ -116,7 +143,11 @@ wss.on('connection', (ws) => {
 
     switch (msg.action) {
       case 'start': {
-        // Start new discussion
+        // Guard: reject if already running
+        if (engine && (engine.state === 'running' || engine.state === 'synthesizing')) {
+          broadcast('error', { error: '討論進行中，請先取消再開始新討論' });
+          break;
+        }
         const { topic, adapterIds, roleId, maxRounds, chairId, fileContents } = msg;
 
         let role = null;
@@ -211,6 +242,34 @@ wss.on('connection', (ws) => {
           await engine.synthesize();
         } catch (err) {
           broadcast('error', { error: err.message });
+        }
+        break;
+      }
+
+      case 'retry': {
+        // Retry a specific failed model in the latest round
+        if (!engine || !msg.modelId) {
+          broadcast('error', { error: 'No active discussion or model ID missing' });
+          break;
+        }
+        try {
+          const adapter = engine.registry.get(msg.modelId);
+          if (!adapter) { broadcast('error', { error: `Model ${msg.modelId} not found` }); break; }
+
+          const lastRound = engine.rounds[engine.rounds.length - 1];
+          if (!lastRound) { broadcast('error', { error: 'No round to retry' }); break; }
+
+          const prompt = engine._buildPrompt(adapter, lastRound.number, lastRound.moderatorComment);
+          broadcast('model:start', { round: lastRound.number, model: adapter.id });
+
+          const result = await adapter.execute(prompt);
+          // Replace error with success in round data
+          lastRound.errors = lastRound.errors.filter(e => e.model !== msg.modelId);
+          lastRound.responses.push(result);
+          session?.saveRound && session._save();
+          broadcast('model:done', { round: lastRound.number, ...result });
+        } catch (err) {
+          broadcast('model:error', { round: engine.rounds.length, model: msg.modelId, name: msg.modelId, error: err.message, type: err.type || 'error' });
         }
         break;
       }
