@@ -73,7 +73,7 @@ app.get('/api/history', (req, res) => {
 app.get('/api/sessions/:id', (req, res) => {
   const id = req.params.id;
   // Strict ID validation: only allow timestamp_slug format
-  if (!/^[\w\-]+$/.test(id) || id.includes('..')) {
+  if (id.includes('..') || id.includes('/') || id.includes('\\')) {
     return res.status(400).json({ error: 'Invalid session ID' });
   }
   const sessionsRoot = join(PROJECT_ROOT, 'sessions');
@@ -93,7 +93,7 @@ app.get('/api/sessions/:id', (req, res) => {
 // Export session markdown
 app.get('/api/sessions/:id/export', (req, res) => {
   const id = req.params.id;
-  if (!/^[\w\-]+$/.test(id) || id.includes('..')) {
+  if (id.includes('..') || id.includes('/') || id.includes('\\')) {
     return res.status(400).json({ error: 'Invalid session ID' });
   }
   const mdPath = join(PROJECT_ROOT, 'sessions', id, 'session.md');

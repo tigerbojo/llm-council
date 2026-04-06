@@ -452,7 +452,7 @@ async function loadSession(id) {
 
   if (session.synthesis) {
     synthesisPanel.hidden = false;
-    synthesisContent.textContent = session.synthesis.text;
+    synthesisContent.innerHTML = renderMarkdown(session.synthesis.text);
   }
 
   topicInput.value = session.topic;
